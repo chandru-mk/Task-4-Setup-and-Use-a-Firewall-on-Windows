@@ -1,0 +1,86 @@
+CYBER SECURITY INTERNSHIP – TASK 4
+SETUP AND USE A FIREWALL ON WINDOWS
+
+==================================================
+1. CHECK FIREWALL STATUS
+==================================================
+
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction, DefaultOutboundAction
+
+
+==================================================
+2. LIST EXISTING INBOUND FIREWALL RULES
+==================================================
+
+Get-NetFirewallRule -Direction Inbound |
+Select-Object DisplayName, Enabled, Action |
+Format-Table -AutoSize
+
+
+==================================================
+3. CREATE A RULE TO BLOCK INBOUND TCP PORT 23
+==================================================
+
+New-NetFirewallRule -DisplayName "Task4-Block-Telnet-Port23" -Direction Inbound -Protocol TCP -LocalPort 23 -Action Block -Profile Any
+
+
+==================================================
+4. VERIFY THE CREATED FIREWALL RULE
+==================================================
+
+Get-NetFirewallRule -DisplayName "Task4-Block-Telnet-Port23" |
+Format-List DisplayName, Enabled, Direction, Action
+
+
+==================================================
+5. VERIFY PORT CONFIGURATION
+==================================================
+
+Get-NetFirewallRule -DisplayName "Task4-Block-Telnet-Port23" |
+Get-NetFirewallPortFilter
+
+
+==================================================
+6. CHECK WHETHER PORT 23 IS LISTENING
+==================================================
+
+Get-NetTCPConnection -LocalPort 23 -State Listen -ErrorAction SilentlyContinue
+
+
+==================================================
+7. TEST CONNECTION TO PORT 23
+==================================================
+
+Test-NetConnection -ComputerName localhost -Port 23
+
+
+==================================================
+8. REMOVE THE TEMPORARY FIREWALL RULE
+==================================================
+
+Remove-NetFirewallRule -DisplayName "Task4-Block-Telnet-Port23"
+
+
+==================================================
+9. VERIFY RULE REMOVAL
+==================================================
+
+Get-NetFirewallRule -DisplayName "Task4-Block-Telnet-Port23" -ErrorAction SilentlyContinue
+
+
+==================================================
+10. FINAL FIREWALL STATUS
+==================================================
+
+Get-NetFirewallProfile | Format-Table Name, Enabled
+
+
+==================================================
+END OF TASK 4
+==================================================
+
+Note:
+All commands were executed using Windows PowerShell.
+Run PowerShell as Administrator when administrative permissions are required.
+
+The localhost connection test returned TcpTestSucceeded: False. No service was listening on port 23, so this result alone does not establish that the firewall blocked the connection.
